@@ -1,0 +1,30 @@
+# Extreme WiFi Power Test Tool - Requirements
+# Công cụ test sức mạnh WiFi cực mạnh
+
+# Core dependencies
+requests>=2.31.0
+aiohttp>=3.8.0
+asyncio-throttle>=1.0.2
+
+# GUI dependencies  
+tkinter  # Usually comes with Python, but listed for completeness
+
+# Optional performance enhancements
+uvloop>=0.17.0; sys_platform != "win32"  # Linux/Mac only
+psutil>=5.9.0  # For system monitoring
+
+# Development and testing
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+
+# Network utilities
+scapy>=2.5.0  # For advanced network testing (optional)
+netifaces>=0.11.0  # For network interface detection
+
+# Data processing
+numpy>=1.24.0  # For statistical analysis
+matplotlib>=3.7.0  # For plotting results (optional)
+
+# Logging and monitoring
+colorlog>=6.7.0  # For colored logging
+tqdm>=4.65.0  # For progress bars in CLI mode
