@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ôn Đề Trắc Nghiệm — Full</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { background: linear-gradient(180deg,#e8f8f7,#f8f0ff); }
+.card { max-width:1000px; margin:20px auto; background:white; border-radius:18px; padding:20px; box-shadow:0 8px 30px rgba(0,0,0,0.08); }
+.qbox { margin-bottom:18px; }
+.opt {
+  display:block;
+  border-radius:12px;
+  padding:12px 14px;
+  background:#fff;
+  border:2px solid transparent;
+  cursor:pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  user-select:none;
+}
+.opt:hover { transform:translateY(-3px); box-shadow:0 10px 20px rgba(219,39,119,0.08); }
+.opt input { display:none; }
+.opt .label { font-weight:600; }
+.opt .text { display:inline-block; margin-left:10px; color:#333; }
+.opt.selected {
+  background: linear-gradient(90deg, rgba(255,230,255,1), rgba(255,240,250,1));
+  box-shadow:0 0 18px rgba(219,39,119,0.25), 0 6px 18px rgba(219,39,119,0.06);
+  border-color: rgba(219,39,119,0.8);
+  color:#6b0451;
+}
+.timer { font-weight:700; color:#9b2c6b; }
+.btn { background:linear-gradient(90deg,#d946ef,#f472b6); color:white; padding:10px 18px; border-radius:10px; font-weight:700; }
+.result { font-weight:800; color:#7b2a6f; margin-top:12px;}
+.wrong { color:#dc2626; margin-top:8px; white-space:pre-line;}
+.small { font-size:13px; color:#666; }
+.select-de { padding:8px 10px; border-radius:8px; border:1px solid #f3e7f6; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1 class="text-2xl font-bold text-center" style="color:#9b2c6b">🌸 Ôn Đề Trắc Nghiệm (Công Nghệ)</h1>
+    <p class="small text-center">Web by CGH</p>
+
+    <div style="display:flex; gap:12px; align-items:center; justify-content:center; margin:14px 0;">
+      <select id="selectDe" class="select-de">
+        <option value="">-- Chọn đề --</option>
+        <option value="de1">Đề 1</option>
+        <option value="de2">Đề 2</option>
+      </select>
+      <button class="btn" onclick="startDe()">Bắt đầu</button>
+      <div id="timer" class="timer" style="display:none">⏳ <span id="time">15:00</span></div>
+    </div>
+
+    <form id="quizForm"></form>
+
+    <div style="text-align:center; margin-top:14px;">
+      <button class="btn" id="submitBtn" onclick="submitQuiz()" style="display:none">Nộp bài</button>
+    </div>
+
+    <div id="result" class="result text-center"></div>
+    <div id="wrongAnswers" class="wrong"></div>
+  </div>
+
+<script>
+const de1 = {
+  answers: ["C","A","A","D","B","C","A","D","C","C","C","C","A","C","D","C","D","B","A","D","A","B","A","A","C","D","C","C"],
+  questions: [
+    { q: "1. Trong phương pháp chiếu góc thứ nhất, mặt phẳng hình chiếu cạnh đặt ở:", options: ["A. Phía sau vật thể","B. Bên trên vật thể","C. Bên trái vật thể","D. Bên phải vật thể"] },
+    { q: "2. Tên các khổ giấy chính là:", options: ["A. A0, A1, A2, A3, A4","B. A0, A1, A2, A","C. A3, A1, A2, A4","D. A0, A1, A2"] },
+    { q: "3. Trong phương pháp chiếu góc thứ nhất, vị trí hình chiếu bằng được đặt ở đâu trong bản vẽ?", options: ["A. Ở trên hình chiếu bằng","B. Ở dưới hình chiếu đứng","C. Đặt tuỳ ý","D. Góc bên phải bản vẽ"] },
+    { q: "4. Trong phương pháp chiếu góc thứ nhất, hình chiếu bằng được đặt như thế nào so với hình chiếu đứng?", options: ["A. Bên trái","B. Bên phải","C. Ở trên","D. Ở dưới"] },
+    { q: "5. Trên mỗi bản vẽ có:", options: ["A. Khung bản vẽ","B. Khung tên","C. Khung bản vẽ hoặc khung tên","D. Khung bản vẽ và khung tên"] },
+    { q: "6. Đối với phương pháp chiếu góc thứ nhất thì:", options: ["A. Mặt phẳng hình chiếu cạnh xoay sang trái 90°","B. Mặt phẳng hình chiếu cạnh xoay sang phải 90°","C. Mặt phẳng hình chiếu cạnh xoay lên trên 90°","D. Mặt phẳng hình chiếu cạnh xoay xuống dưới 90°"] },
+    { q: "7. Theo phương pháp chiếu góc thứ nhất, để thu được hình chiếu đứng ta nhìn từ:", options: ["A. Dưới lên","B. Trên xuống","C. Trái sang","D. Trước tới"] },
+    { q: "8. Các loại tỉ lệ là:", options: ["A. Tỉ lệ thu nhỏ","B. Tỉ lệ phóng to","C. Tỉ lệ nguyên hình","D. Tỉ lệ thu nhỏ, phóng to, nguyên hình"] },
+    { q: "9. Theo phương pháp chiếu góc thứ nhất, để thu được hình chiếu bằng ta nhìn từ:", options: ["A. Trước tới","B. Dưới lên","C. Trên xuống","D. Trái sang"] },
+    { q: "10. Để diễn tả chính xác hình dạng vật thể, ta chiếu vuông góc vật thể theo:", options: ["A. Một hướng","B. Ba hướng","C. Hai hướng","D. Bốn hướng"] },
+    { q: "11. Trong sản xuất, muốn tạo ra một sản phẩm, trước hết phải:", options: ["A. Lắp ráp chi tiết theo bản vẽ lắp","B. Chế tạo chi tiết theo bản vẽ chi tiết","C. Chế tạo theo mẫu ban đầu","D. Đáp án khác"] },
+    { q: "12. Nội dung bản vẽ chi tiết gồm có những gì?", options: ["A. Các hình biểu diễn, khung bản vẽ, khung tên, các con số kích thước, các yêu cầu kĩ thuật","B. Các hình biểu diễn, khung bản vẽ, các con số kích thước, các yêu cầu kĩ thuật","C. Các hình chiếu, khung bản vẽ, khung tên, các con số kích thước, các yêu cầu kĩ thuật","D. Các hình biểu diễn, kích thước, yêu cầu kĩ thuật, khung tên"] },
+    { q: "13. Vị trí mặt phẳng hình chiếu trong phương pháp chiếu góc thứ nhất là:", options: ["A. Mặt phẳng hình chiếu đứng ở trước vật thể","B. Mặt phẳng hình chiếu bằng ở trên vật thể","C. Mặt phẳng hình chiếu cạnh ở bên trái vật thể","D. Tất cả đều sai"] },
+    { q: "14. Ngoài 4 nội dung của bản vẽ lắp, khi đọc bản vẽ lắp còn có thêm mục 'tổng hợp' ở:", options: ["A. Đầu","B. Giữa","C. Cuối cùng","D. Không bắt buộc"] },
+    { q: "15. Nội dung phần yêu cầu kĩ thuật của bản vẽ chi tiết là:", options: ["A. Chỉ dẫn về gia công","B. Chỉ dẫn về xử lí bề mặt","C. Chỉ dẫn gia công, xử lí bề mặt","D. Đáp án khác"] },
+    { q: "16. Trong phương pháp chiếu góc thứ nhất, có mấy mặt phẳng hình chiếu?", options: ["A. 2","B. 3","C. 4","D. 5"] },
+    { q: "17. Trình tự đọc bản vẽ chi tiết là:", options: ["A. Khung tên, kích thước, hình biểu diễn, yêu cầu kĩ thuật","B. Hình biểu diễn, khung tên, kích thước, yêu cầu kĩ thuật","C. Khung tên, hình biểu diễn, kích thước, yêu cầu kĩ thuật","D. Hình biểu diễn, kích thước, khung tên, yêu cầu kĩ thuật"] },
+    { q: "18. Trong bản vẽ chi tiết của sản phẩm, gồm mấy nội dung?", options: ["A. 5","B. 4","C. 3","D. 2"] },
+    { q: "19. Khi đọc bản vẽ chi tiết, phải đọc nội dung gì trước?", options: ["A. Khung tên","B. Kích thước","C. Yêu cầu kĩ thuật","D. Hình biểu diễn"] },
+    { q: "20. Công dụng của bản vẽ chi tiết là:", options: ["A. Dùng để chế tạo chi tiết máy","B. Dùng để kiểm tra chi tiết máy","C. Dùng để lắp ráp chi tiết máy","D. Dùng để chế tạo và kiểm tra chi tiết máy"] },
+    { q: "21. Có mấy khổ giấy chính?", options: ["A. 6","B. 5","C. 4","D. 3"] },
+    { q: "22. Để các hình chiếu cùng nằm trên một mặt phẳng thì sau khi chiếu theo phương pháp chiếu góc phải quay mặt phẳng hình chiếu bằng và mặt phẳng hình chiếu cạnh một góc bao nhiêu?", options: ["A. 30°","B. 45°","C. 90°","D. 120°"] },
+    { q: "23. Trong các khổ giấy chính, khổ giấy có kích thước lớn nhất là:", options: ["A. A2","B. A1","C. A0","D. Các khổ giấy có kích thước như nhau"] },
+    { q: "24. Hình biểu diễn của bản vẽ chi tiết gồm:", options: ["A. Hình chiếu đứng và hình chiếu cạnh","B. Hình chiếu đứng và hình chiếu bằng","C. Hình chiếu bằng và hình chiếu cạnh","D. Hình chiếu đứng, hình chiếu bằng và hình chiếu cạnh"] },
+    { q: "25. Nét liền mảnh thể hiện:", options: ["A. Đường gióng","B. Đường kích thước","C. Đường gạch gạch trên mặt cắt","D. Cả 3 đáp án trên"] },
+    { q: "26. Việc mô tả hình dạng của chi tiết nằm trong nội dung nào của bản vẽ?", options: ["A. Khung tên","B. Hình biểu diễn","C. Kích thước","D. Tổng hợp"] },
+    { q: "27. Kích thước trên bản vẽ kĩ thuật có đơn vị:", options: ["A. dm","B. cm","C. mm","D. Tuỳ từng bản vẽ"] },
+    { q: "28. Đường bao khuất và cạnh khuất được vẽ bằng nét:", options: ["A. Liền mảnh","B. Liền đậm","C. Đứt mảnh","D. Lượn sóng"] }
+  ]
+};
+
+// Giữ nguyên const de2 (đề 2) từ file gốc
+const de2 = {
+  answers: ["C","A","B","D","D","B","D","D","D","B","B","D","D","C","D","B","C","B","A","D","B","C","C","D","B","A","C","C"],
+  questions: [
+    {
+      q: "1. Trên mỗi bản vẽ có:",
+      options: ["A. Khung bản vẽ", "B. Khung tên", "C. Khung bản vẽ và khung tên", "D. Khung bản vẽ hoặc khung tên"]
+    },
+    {
+      q: "2. Đối với phương pháp chiếu góc thứ nhất thì:",
+      options: ["A. Mặt phẳng hình chiếu cạnh xoay sang trái 90°", "B. Mặt phẳng hình chiếu cạnh xoay sang phải 90°", "C. Mặt phẳng hình chiếu cạnh xoay lên trên 90°", "D. Mặt phẳng hình chiếu cạnh xoay xuống dưới 90°"]
+    },
+    {
+      q: "3. Theo phương pháp chiếu góc thứ nhất, để thu được hình chiếu đứng ta nhìn từ:",
+      options: ["A. Dưới lên", "B. Trên xuống", "C. Trái sang", "D. Trước tới"]
+    },
+    {
+      q: "4. Các loại tỉ lệ là:",
+      options: ["A. Tỉ lệ thu nhỏ", "B. Tỉ lệ phóng to", "C. Tỉ lệ nguyên hình", "D. Tỉ lệ thu nhỏ, phóng to, nguyên hình"]
+    },
+    {
+      q: "5. Theo phương pháp chiếu góc thứ nhất, để thu được hình chiếu bằng ta nhìn từ:",
+      options: ["A. Trước tới", "B. Dưới lên", "C. Trên xuống", "D. Trái sang"]
+    },
+    {
+      q: "6. Để diễn tả chính xác hình dạng vật thể, ta chiếu vuông góc vật thể theo:",
+      options: ["A. Một hướng", "B. Ba hướng", "C. Hai hướng", "D. Bốn hướng"]
+    },
+    {
+      q: "7. Trong sản xuất, muốn tạo ra một sản phẩm, trước hết phải:",
+      options: ["A. Lắp ráp chi tiết theo bản vẽ lắp", "B. Chế tạo chi tiết theo bản vẽ chi tiết", "C. Chế tạo theo mẫu ban đầu", "D. Đáp án khác"]
+    },
+    {
+      q: "8. Nội dung bản vẽ chi tiết gồm có những gì?",
+      options: ["A. Các hình biểu diễn, khung bản vẽ, khung tên, các con số kích thước, các yêu cầu kĩ thuật", "B. Các hình biểu diễn, khung bản vẽ, các con số kích thước, các yêu cầu kĩ thuật", "C. Các hình chiếu, khung bản vẽ, khung tên, các con số kích thước, các yêu cầu kĩ thuật", "D. Các hình biểu diễn, kích thước, yêu cầu kĩ thuật, khung tên"]
+    },
+    {
+      q: "9. Vị trí mặt phẳng hình chiếu trong phương pháp chiếu góc thứ nhất là:",
+      options: ["A. Mặt phẳng hình chiếu đứng ở trước vật thể", "B. Mặt phẳng hình chiếu bằng ở trên vật thể", "C. Mặt phẳng hình chiếu cạnh ở bên trái vật thể", "D. Tất cả đáp án đều sai"]
+    },
+    {
+      q: "10. Ngoài 4 nội dung của bản vẽ lắp, khi đọc bản vẽ lắp còn có thêm mục 'tổng hợp' ở:",
+      options: ["A. Đầu", "B. Giữa", "C. Cuối cùng", "D. Không bắt buộc"]
+    },
+    {
+      q: "11. Nội dung phần yêu cầu kĩ thuật của bản vẽ chi tiết là:",
+      options: ["A. Chỉ dẫn về gia công", "B. Chỉ dẫn về xử lí bề mặt", "C. Chỉ dẫn gia công, xử lí bề mặt", "D. Đáp án khác"]
+    },
+    {
+      q: "12. Trong phương pháp chiếu góc thứ nhất, có mấy mặt phẳng hình chiếu?",
+      options: ["A. 1", "B. 2", "C. 3", "D. 4"]
+    },
+    {
+      q: "13. Trình tự đọc bản vẽ chi tiết là:",
+      options: ["A. Khung tên, hình biểu diễn, kích thước, yêu cầu kĩ thuật", "B. Khung tên, kích thước, hình biểu diễn, yêu cầu kĩ thuật", "C. Hình biểu diễn, khung tên, kích thước, yêu cầu kĩ thuật", "D. Hình biểu diễn, kích thước, khung tên, yêu cầu kĩ thuật"]
+    },
+    {
+      q: "14. Trong bản vẽ chi tiết của sản phẩm, gồm mấy nội dung?",
+      options: ["A. 2", "B. 3", "C. 4", "D. 5"]
+    },
+    {
+      q: "15. Khi đọc bản vẽ chi tiết, phải đọc nội dung gì trước?",
+      options: ["A. Hình biểu diễn", "B. Kích thước", "C. Yêu cầu kĩ thuật", "D. Khung tên"]
+    },
+    {
+      q: "16. Công dụng của bản vẽ chi tiết là:",
+      options: ["A. Dùng để chế tạo chi tiết máy", "B. Dùng để kiểm tra chi tiết máy", "C. Dùng để chế tạo và kiểm tra chi tiết máy", "D. Dùng để lắp ráp chi tiết máy"]
+    },
+    {
+      q: "17. Có mấy khổ giấy chính?",
+      options: ["A. 2", "B. 3", "C. 4", "D. 5"]
+    },
+    {
+      q: "18. Để các hình chiếu cùng nằm trên một mặt phẳng thì sau khi chiếu theo phương pháp chiếu góc phải quay mặt phẳng hình chiếu bằng và mặt phẳng hình chiếu cạnh một góc bao nhiêu?",
+      options: ["A. 30°", "B. 90°", "C. 45°", "D. 120°"]
+    },
+    {
+      q: "19. Trong các khổ giấy chính, khổ giấy có kích thước lớn nhất là:",
+      options: ["A. A0", "B. A1", "C. A4", "D. Các khổ giấy có kích thước như nhau"]
+    },
+    {
+      q: "20. Hình biểu diễn của bản vẽ chi tiết gồm:",
+      options: ["A. Hình chiếu đứng và hình chiếu cạnh", "B. Hình chiếu đứng và hình chiếu bằng", "C. Hình chiếu bằng và hình chiếu cạnh", "D. Hình chiếu đứng, hình chiếu bằng và hình chiếu cạnh"]
+    },
+    {
+      q: "21. Nét liền mảnh thể hiện:",
+      options: ["A. Đường kích thước", "B. Đường gióng", "C. Đường gạch gạch trên mặt cắt", "D. Đáp án khác"]
+    },
+    {
+      q: "22. Việc mô tả hình dạng của chi tiết nằm trong nội dung nào của bản vẽ?",
+      options: ["A. Khung tên", "B. Hình biểu diễn", "C. Kích thước", "D. Tổng hợp"]
+    },
+    {
+      q: "23. Kích thước trên bản vẽ kĩ thuật có đơn vị:",
+      options: ["A. mm", "B. dm", "C. cm", "D. Tuỳ từng bản vẽ"]
+    },
+    {
+      q: "24. Đường bao khuất và cạnh khuất được vẽ bằng nét:",
+      options: ["A. Đứt mảnh", "B. Liền đậm", "C. Liền mảnh", "D. Lượn sóng"]
+    },
+    {
+      q: "25. Trong phương pháp chiếu góc thứ nhất, mặt phẳng hình chiếu cạnh đặt ở:",
+      options: ["A. Phía sau vật thể", "B. Bên trên vật thể", "C. Bên phải vật thể", "D. Bên trái vật thể"]
+    },
+    {
+      q: "26. Tên các khổ giấy chính là:",
+      options: ["A. A0, A1, A2", "B. A0, A1, A2, A", "C. A3, A1, A2, A4", "D. A0, A1, A2, A3, A4"]
+    },
+    {
+      q: "27. Trong phương pháp chiếu góc thứ nhất, vị trí hình chiếu bằng được đặt ở đâu trong bản vẽ?",
+      options: ["A. Ở trên hình chiếu bằng", "B. Đặt tuỳ ý", "C. Ở dưới hình chiếu đứng", "D. Góc bên phải bản vẽ"]
+    },
+    {
+      q: "28. Trong phương pháp chiếu góc thứ nhất, hình chiếu bằng được đặt như thế nào so với hình chiếu đứng?",
+      options: ["A. Bên trái", "B. Ở trên", "C. Ở dưới", "D. Bên phải"]
+    }
+  ]
+};
+
+let current = null, timer = null, timeLeft = 15 * 60;
+
+function shuffle(array) {
+  const arr = array.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startDe() {
+  const v = document.getElementById("selectDe").value;
+  if (!v) return alert("Chọn đề trước nha!");
+  current = v === "de1" ? structuredClone(de1) : structuredClone(de2);
+  renderQuiz();
+  document.getElementById("timer").style.display = "inline-block";
+  document.getElementById("submitBtn").style.display = "inline-block";
+  document.getElementById("result").innerText = "";
+  document.getElementById("wrongAnswers").innerText = "";
+  timeLeft = 15 * 60;
+  if (timer) clearInterval(timer);
+  timer = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60),
+      s = timeLeft % 60;
+    document.getElementById("time").innerText = `${m}:${s < 10 ? "0" + s : s}`;
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      submitQuiz();
+    }
+  }, 1000);
+}
+
+function renderQuiz() {
+  const form = document.getElementById("quizForm");
+  form.innerHTML = "";
+  current.questions.forEach((item, idx) => {
+    const labels = ["A", "B", "C", "D"];
+    const opts = item.options.map((opt, i) => ({ label: labels[i], text: opt }));
+    const shuffled = shuffle(opts);
+
+    // tìm đáp án đúng theo vị trí mới
+    const correctLabel = current.answers[idx];
+    const correctText = item.options[labels.indexOf(correctLabel)];
+    const newCorrectLabel = shuffled.find(o => o.text === correctText).label;
+    current.answers[idx] = newCorrectLabel;
+
+    const div = document.createElement("div");
+    div.className = "qbox";
+    let html = `<div style="font-weight:700; color:#5b2750; margin-bottom:8px">${idx + 1}. ${item.q}</div><div>`;
+    shuffled.forEach((opt, oi) => {
+      const id = `q${idx}_o${oi}`;
+      html += `<label class="opt" id="label_${id}" onclick="selectOpt('${id}','q${idx}',${oi})">
+        <input type="radio" name="q${idx}" id="${id}" value="${opt.label}" />
+        <span class="label">${opt.label}</span><span class="text">${opt.text.replace(/^[A-Z]\\.\s*/,"")}</span>
+      </label>`;
+    });
+    html += "</div>";
+    div.innerHTML = html;
+    form.appendChild(div);
+  });
+}
+
+function selectOpt(elId, groupName) {
+  const siblings = document.querySelectorAll(`input[name='${groupName}']`);
+  siblings.forEach(inp => {
+    const lab = document.getElementById("label_" + inp.id);
+    if (lab) lab.classList.remove("selected");
+  });
+  const inp = document.getElementById(elId);
+  if (!inp) return;
+  inp.checked = true;
+  const lab = document.getElementById("label_" + elId);
+  if (lab) lab.classList.add("selected");
+}
+
+function submitQuiz() {
+  if (!current) return;
+  if (timer) clearInterval(timer);
+  let correct = 0,
+    wrong = [];
+  current.questions.forEach((item, idx) => {
+    const sel = document.querySelector(`input[name='q${idx}']:checked`);
+    const ans = current.answers[idx];
+    if (sel && sel.value === ans) correct++;
+    else wrong.push(`${idx + 1}. Đáp án đúng: ${ans}`);
+  });
+  document.getElementById("result").innerText = `✅ Bạn đúng ${correct}/28 câu`;
+  document.getElementById("wrongAnswers").innerText = wrong.length ? "Các câu sai:\n" + wrong.join("\n") : "Tuyệt! Không câu sai.";
+  document.getElementById("submitBtn").style.display = "none";
+}
+</script>
+</body>
+</html>
